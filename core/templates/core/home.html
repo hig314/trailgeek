@@ -58,7 +58,7 @@
     <div class="tg-small">
       {% if can_edit %}<a href="#" id="new-alignment">New alignment</a> · <a href="{% url 'import_lines' %}">Import trails or alignments</a> · <a href="{% url 'track_upload' %}">Upload a GPX track</a> · <a href="/admin/core/">Edit data</a>
       {% elif user.is_authenticated %}Ask for the trail_editors role to design alignments and upload tracks.
-      {% else %}<a href="{% url 'login' %}">Sign in</a> to design alignments and upload tracks.{% endif %}
+      {% else %}<a href="{% url 'login' %}" data-tg-signin>Sign in</a> to design alignments and upload tracks.{% endif %}
     </div>
   </div>
 </div>

@@ -79,6 +79,20 @@ class SmokeTests(TestCase):
         r = self.client.post("/accounts/logout/")
         self.assertEqual((r.status_code, r["Location"]), (302, "/"))
 
+    def test_sign_in_returns_to_the_view_it_was_chosen_from(self):
+        """base.html's Sign in link carries the page address, hash and all, as
+        ?next=; the redirect has to hand the hash back whole, since the map's
+        view (camera, basemap, selection) lives there."""
+        User.objects.create_user("u", password="pw")
+        view = "/#map=13.2/59.4912/-151.3405/40/75&bm=topo&sh=p&t3d=1&project=tutka-tusk"
+        r = self.client.post("/accounts/login/", {"username": "u", "password": "pw", "next": view})
+        self.assertEqual((r.status_code, r["Location"]), (302, view))
+        self.client.post("/accounts/logout/")
+        # Somewhere else entirely is refused, and the map is the fallback.
+        r = self.client.post("/accounts/login/", {"username": "u", "password": "pw", "next": "https://example.com/#map=1/0/0"})
+        self.assertEqual((r.status_code, r["Location"]), (302, "/"))
+        self.assertContains(self.client.get("/"), "data-tg-signin")
+
     def test_init_groups_is_idempotent(self):
         call_command("init_groups")
         call_command("init_groups")
