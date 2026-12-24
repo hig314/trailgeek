@@ -13,7 +13,7 @@ server and Django reasoning rather than assume it.
 | [docs/SISTER_PROJECTS.md](docs/SISTER_PROJECTS.md) | What to reuse from landslidescience, GTA, demshade, and the public lidar catalogue |
 | [docs/TRAIL_ANALYSIS.md](docs/TRAIL_ANALYSIS.md) | Spec of the evaluator, profile and router algorithms to port, with their known bugs |
 
-## State of play (2026-10-27): the one dated section; update it, don't work around it
+## State of play (2026-12-23): the one dated section; update it, don't work around it
 
 - **Phase 0 and Phase 1 are merged** (hig314/trailgeek#1, 2026-09-27; the
   owner reports it running). Phase 1 gave `DemSource` (seeded by
@@ -272,6 +272,23 @@ server and Django reasoning rather than assume it.
   between alignments, kept in the hash as `solo=1`. **#40** (2026-10-28) moved its
   checkbox up under the panel's buttons; at the foot it was missed. Next for a chosen
   route (owner): visualise and analyse it.
+- **Sign in returns to the view it was chosen from** (#41, merged and
+  deployed from the Mac 2026-12-23, main daae55f, owner's approval; no
+  migration). The view lives in the URL hash, which the server never sees,
+  so sign-in used to land on the bare home map. Links marked
+  `data-tg-signin` (the header's and the map panel's) get
+  `?next=<path + query + hash>` from a few lines in `base.html`, at the
+  moment of use; Django's login view does the rest and refuses other hosts.
+  A new Sign in link needs only the attribute. Skipped on `/accounts/`
+  pages (a loop). Sign out still lands on `/`, and unsaved editor changes
+  are still lost across sign-in (the page reloads). The owner had not yet
+  confirmed the round trip by eye on the live site.
+- **Shut down 2026-12-23, nothing in flight:** main = production = daae55f,
+  migrations through 0009 applied, no open PR, no unpushed work. Nothing
+  was built between 2026-10-28 (#40) and #41. Pick up from "Next for a
+  chosen route" above and "Next up" below. The old `docs-*` branches
+  (`docs-hash-deployed`, `docs-mail-brevo`, `docs-prod-data-loaded`,
+  `docs-state-1017`) were folded into #31 and can be deleted.
 - **Project sections** (#35, `project-sections`, built and tried in dev
   2026-10-26, migration 0008: a new table and a nullable column, no existing
   row changed): `ProjectSection`, `Alignment.section`; the project panel is
