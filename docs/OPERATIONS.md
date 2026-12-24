@@ -38,6 +38,11 @@ failed". Deploy with `TRAILGEEK_HOST=root@137.184.246.228 ops/deploy.sh`
 local Claude session's permission rules for this live in
 `.claude/settings.local.json`, which is gitignored.
 
+The site answers **502 for a few seconds** after the script ends, while the
+recreated web container migrates and starts (seen 2026-12-23: 502 at once,
+200 within ten seconds). Check `https://trailgeek.org/healthz` after a
+short wait before reading a 502 as a failed deploy.
+
 Post-deploy steps by change (run on the droplet, `$C` as below):
 
 | Change | Command |
