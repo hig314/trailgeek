@@ -15,11 +15,29 @@
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'logout' %}" class="tg-inline">{% csrf_token %}<button>Sign out</button></form>
       {% else %}
-        <a href="{% url 'login' %}">Sign in</a>
+        <a href="{% url 'login' %}" data-tg-signin>Sign in</a>
       {% endif %}
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
   {% block scripts %}{% endblock %}
+  <script>
+  /* Sign in comes back to the page and view it was chosen from. The view
+     lives in the URL hash, which the server never sees, so the link carries
+     the whole address (hash included) as Django's ?next=, read at the moment
+     of use because the hash changes as the map moves. Not from the sign-in
+     and password pages themselves: returning to those would be a loop. */
+  (function () {
+    if (/^\/accounts\//.test(location.pathname)) return;
+    function aim(e) {
+      var a = e.target.closest && e.target.closest('a[data-tg-signin]');
+      if (!a) return;
+      a.href = a.pathname + '?next=' + encodeURIComponent(location.pathname + location.search + location.hash);
+    }
+    ['mousedown', 'touchstart', 'focusin', 'click'].forEach(function (t) {
+      document.addEventListener(t, aim, true);
+    });
+  })();
+  </script>
 </body>
 </html>
